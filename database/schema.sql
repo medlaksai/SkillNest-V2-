@@ -38,21 +38,24 @@ CREATE TABLE users (
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20)  NOT NULL DEFAULT 'learner' CHECK (role IN ('learner' , 'admin')),
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 
 );
 
 CREATE TABLE lesson (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    course_id INT NOT NULL UNIQUE (course_id , position),
+    course_id INT NOT NULL,
     title VARCHAR(150) NOT NULL,
     position INT NOT NULL CHECK (position > 0),
     duration_minutes INT NOT NULL CHECK (duration_minutes > 0),
 
+    CONSTRAINT uq_lesson_course_position
+        UNIQUE (course_id, position),
+
     CONSTRAINT fk_lessons_course
-    FOREIGN KEY (course_id) REFERENCES courses (id)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
+        FOREIGN KEY (course_id) REFERENCES courses (id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
 );
 
 CREATE TABLE enrollments (
