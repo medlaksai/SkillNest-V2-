@@ -1,7 +1,7 @@
 
 DROP DATABASE IF EXISTS skillnest;
  
-CREATE DATABASE skillnest;
+CREATE DATABASE skillnest CHARACTER SET utf8mb4;
 
 USE skillnest;
 
@@ -26,8 +26,49 @@ CREATE TABLE courses (
     published_at DATETIME NULL,
     categories_id INT NOT NULL,
     
-    FOREIGN KEY (categories_id) 
-    REFERENCES categories(id) 
+    CONSTRAINT fk_courses_category
+    FOREIGN KEY (categories_id) REFERENCES categories(id) 
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+);
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20)  NOT NULL DEFAULT 'learner' CHECK (role IN ('learner' , 'admin')),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+);
+
+CREATE TABLE lesson (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    course_id INT NOT NULL UNIQUE (course_id , position),
+    title VARCHAR(150) NOT NULL,
+    position INT NOT NULL CHECK (position > 0),
+    duration_minutes INT NOT NULL CHECK (duration_minutes > 0),
+
+    CONSTRAINT fk_lessons_course
+    FOREIGN KEY (course_id) REFERENCES courses (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+CREATE TABLE enrollments (
+    user_id INT NOT NULL,
+    course_id INT NOT NULL,
+    enrolled_at DATE NOT NULL DEFAULT(CURRENT_DATE),
+    progress INT NOT NULL DEFAULT 0 CHECK (progress BETWEEN 0 AND 100),
+
+    PRIMARY KEY(user_id , course_id),
+    CONSTRAINT fk_enrollments_user 
+    FOREIGN KEY (user_id) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+
+    CONSTRAINT fk_enrollments_course
+    FOREIGN KEY (course_id) REFERENCES courses (id)
     ON DELETE RESTRICT
     ON UPDATE CASCADE
 );
