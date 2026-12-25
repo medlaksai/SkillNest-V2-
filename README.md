@@ -50,24 +50,65 @@ DESCRIBE TABLE_NAME
 Table categories {
   id int [pk, increment]
   name varchar(100) [not null, unique]
-  description text
-  created_at date [default: `CURRENT_DATE`]
+  description varchar(255)
+  created_at date [not null, default: `CURRENT_DATE`]
 }
 
 Table courses {
   id int [pk, increment]
-  title varchar(200) [not null, unique]
-  short_description text [not null]
-  trainer varchar(200) [not null]
-  level enum('beginner', 'intermediate', 'advanced') [not null]
-  language enum('ar', 'fr', 'en') [not null, default: 'fr']
-  duration int [not null, note: 'CHECK (duration > 0)']
-  price decimal(10,2) [default: 0, note: 'CHECK (price >= 0)']
-  rating decimal(2,1) [note: 'CHECK (rating BETWEEN 0 AND 5)']
-  subscribers int [default: 0, note: 'CHECK (subscribers >= 0)']
-  status enum('published', 'draft') [default: 'draft']
-  published_at datetime
-  categories_id int [not null]
+  title varchar(150) [not null]
+  short_description varchar(255) [not null]
+  trainer varchar(100) [not null]
+  level varchar(20) [not null, note: 'beginner, intermediate, advanced']
+  language varchar(2) [not null, default: 'fr', note: 'fr, ar, en']
+  duration_hours int [not null, note: 'greater than 0']
+  price decimal(8,2) [not null, default: 0, note: 'in DH, never negative']
+  rating decimal(2,1) [note: 'optional, 0 to 5']
+  subscribers int [not null, default: 0, note: 'never negative']
+  status varchar(20) [not null, default: 'draft', note: 'draft, published']
+  published_at date
+  category_id int [not null]
 }
+
+Ref fk_courses_category: categories.id < courses.category_id [delete: restrict, update: cascade]
+
+// ---------------- V2 ----------------
+
+Table users {
+  id int [pk, increment]
+  name varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null, note: 'result of password_hash()']
+  role varchar(20) [not null, default: 'learner', note: 'learner, admin']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table lessons {
+  id int [pk, increment]
+  course_id int [not null]
+  title varchar(150) [not null]
+  position int [not null, note: 'greater than 0']
+  duration_minutes int [not null, note: 'greater than 0']
+
+  indexes {
+    (course_id, position) [unique, name: 'uq_lessons_course_position']
+  }
+}
+
+Table enrollments {
+  user_id int [not null]
+  course_id int [not null]
+  enrolled_at date [not null, default: `CURRENT_DATE`]
+  progress int [not null, default: 0, note: '0 to 100']
+
+  indexes {
+    (user_id, course_id) [pk]
+  }
+}
+
+Ref fk_lessons_course: courses.id < lessons.course_id [delete: cascade, update: cascade]
+Ref fk_enrollments_user: users.id < enrollments.user_id [delete: cascade, update: cascade]
+Ref fk_enrollments_course: courses.id < enrollments.course_id [delete: restrict, update: cascade]
+
 ```
 
