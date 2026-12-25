@@ -1,15 +1,31 @@
-# SkillNest database
+# SkillNest — V2
  
-MySQL database for the SkillNest online course catalogue.
+Online course catalogue: MySQL database + PHP site (PDO, sessions), run with Docker Compose.
  
-| File | Role |
-|---|---|
-| `schema.sql` | Creates the database and tables |
-| `seed.sql` | Adds 6 categories and 28 courses |
-| `crud.sql` | Inserts, updates, deletes and constraint tests |
-| `queries.sql` | Catalogue searches and statistics |
-| `erd.dbml` | ERD source for dbdiagram.io |
+## Project structure
+```
+skillnest/
+├── docker-compose.yml     # web (PHP-Apache) + db (MySQL)
+├── Dockerfile             # PHP 8.3 + Apache + pdo_mysql
+├── Screenshots            # Querys Screens
+├── database/
+│   ├── schema.sql         # creates the database and the 5 tables
+│   ├── seed.sql           # populates it (loaded on first startup)
+│   ├── crud.sql           # INSERT / UPDATE / DELETE + constraint tests
+│   └── queries.sql        # SELECT queries (V1 + joins V2)
+├── docs/
+│   ├── main.dbml           # ERD for dbdiagram.io
+│   └── use_cases.png       # use case diagram (PlantUML)
+└── src/                   # web root
+    ├── config/database.php    # the single PDO connection
+    ├── includes/              # helpers, header, footer
+    ├── index.php              # catalogue + category filter
+    ├── course.php             # one course + its lessons + enroll button
+    ├── register.php / login.php / logout.php
+    ├── enroll.php / my_courses.php
+    └── admin/add_course.php   # admins only
 
+```
 ## Run the project
 Start the container 
 ```bash 
@@ -19,6 +35,8 @@ docker run --name skillnest-db -e MYSQL_ROOT_PASSWORD=root -p 3306:3306 -v skill
 ```bash
 $ docker ps
 ```
+Open <http://localhost:8080>.
+
 ## Connect MySQL 
 ```bash
 docker exec -it skillnest-db mysql -u root -p --default-character-set=utf8mb4
