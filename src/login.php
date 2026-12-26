@@ -16,15 +16,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
-        if ($user && password_verify($password, $user['password_hash'])) {
-            session_regenerate_id(true); 
+               if ($user && password_verify($password, $user['password_hash'])) {
+            session_regenerate_id(true);
 
             $_SESSION['user_id']   = $user['id'];
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_role'] = $user['role'];
-            $_SESSION['use'] = ['id' => $user['id']];
+
             if ($user['role'] === 'admin') {
-                header('Location: /admin/courses.php');
+                header('Location: /admin/add_course.php');
             } else {
                 header('Location: /my_courses.php');
             }

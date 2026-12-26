@@ -1,61 +1,42 @@
 <?php
-require_once __DIR__ . '/includes/functions.php';
-$user = require_login();
-
-if ($user['role'] !== 'learner') {
-    redirect('/admin/courses.php');
-}
-
+session_start();
 require_once __DIR__ . '/config/database.php';
 
+if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'learner') {
+    header('Location: /login.php');
+    exit;
+}
+
 $stmt = $pdo->prepare(
-    'SELECT c.id, c.title, c.trainer, c.status, cat.name AS category, en.enrolled_at, en.progress
-     FROM enrollments en
-     INNER JOIN courses c ON c.id = en.course_id
+    'SELECT c.id, c.title, cat.name AS category, e.enrolled_at, e.progress
+     FROM enrollments e
+     INNER JOIN courses c      ON c.id = e.course_id
      INNER JOIN categories cat ON cat.id = c.categories_id
-     WHERE en.user_id = :user_id
-     ORDER BY en.enrolled_at DESC, c.id DESC'
+     WHERE e.user_id = :user_id
+     ORDER BY e.enrolled_at DESC'
 );
-$stmt->execute(['user_id' => $user['id']]);
+$stmt->execute(['user_id' => $_SESSION['user_id']]);
 $courses = $stmt->fetchAll();
 
-$pageTitle = 'My courses';
 require __DIR__ . '/includes/header.php';
 ?>
 
 <h1>My courses</h1>
 
-<?php if (!$courses): ?>
-    <div class="card">
-        <p>You are not enrolled in any course yet.</p>
-        <p><a class="button" href="/index.php">Browse the catalogue</a></p>
-    </div>
+<?php if (count($courses) === 0): ?>
+    <p>You are not enrolled in any course yet. <a href="/index.php">See the catalogue</a></p>
 <?php else: ?>
-    <div class="grid">
+    <table>
+        <tr><th>Course</th><th>Category</th><th>Enrolled on</th><th>Progress</th></tr>
         <?php foreach ($courses as $course): ?>
-            <div class="card">
-                <p class="tag"><?= e($course['category']) ?></p>
-                <h2>
-                    <?php if ($course['status'] === 'published'): ?>
-                        <a href="/course.php?id=<?= (int) $course['id'] ?>"><?= e($course['title']) ?></a>
-                    <?php else: ?>
-                        <?= e($course['title']) ?>
-                    <?php endif; ?>
-                </h2>
-                <p class="muted">
-                    <?= e($course['trainer']) ?><br>
-                    Enrolled on <?= date('d/m/Y', strtotime($course['enrolled_at'])) ?>
-                </p>
-                <?php if ($course['status'] !== 'published'): ?>
-                    <p class="muted">This course is currently unavailable.</p>
-                <?php endif; ?>
-                <label>
-                    <?= (int) $course['progress'] === 100 ? 'Completed' : (int) $course['progress'] . '% complete' ?>
-                    <progress max="100" value="<?= (int) $course['progress'] ?>"></progress>
-                </label>
-            </div>
+            <tr>
+                <td><a href="/course.php?id=<?= $course['id'] ?>"><?= htmlspecialchars($course['title']) ?></a></td>
+                <td><?= htmlspecialchars($course['category']) ?></td>
+                <td><?= htmlspecialchars($course['enrolled_at']) ?></td>
+                <td><?= htmlspecialchars($course['progress']) ?> %</td>
+            </tr>
         <?php endforeach; ?>
-    </div>
+    </table>
 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
