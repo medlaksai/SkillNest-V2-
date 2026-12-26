@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id']   = $user['id'];
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_role'] = $user['role'];
-            $_SESSION['use'] = ['id' $user['id']]
+            $_SESSION['use'] = ['id' => $user['id']];
             if ($user['role'] === 'admin') {
                 header('Location: /admin/courses.php');
             } else {
