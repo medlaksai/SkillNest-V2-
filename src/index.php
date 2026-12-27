@@ -1,5 +1,5 @@
 <?php
-
+session_start();
 require_once __DIR__ . '/config/database.php';
 
 $categories = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetchAll();
